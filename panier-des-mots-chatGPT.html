@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mes premiers mots en français</title>
+<style>
+:root{--blue:#174a8b;--pale:#eef5ff;--yellow:#ffd76a;--ink:#203047;--green:#dff5e7}
+*{box-sizing:border-box}body{margin:0;background:#f5f8fc;color:var(--ink);font-family:Arial,sans-serif}
+header{background:linear-gradient(120deg,#174a8b,#367bc0);color:white;padding:24px 18px;text-align:center}
+header h1{margin:0 0 7px;font-size:clamp(25px,5vw,38px)}header p{margin:0;font-size:16px}
+main{max-width:1050px;margin:22px auto;padding:0 14px}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+button,select{border:0;border-radius:12px;padding:12px 15px;font-size:15px;cursor:pointer}
+nav button{background:#e5edf8;color:#174a8b;font-weight:700}nav button.active{background:var(--blue);color:white}
+.panel{background:white;border-radius:20px;padding:20px;box-shadow:0 5px 20px #20304712}
+h2{margin:0 0 14px}.filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:15px}
+select{background:#f0f4fa;color:var(--ink);flex:1;min-width:180px}
+.wordcard{display:grid;grid-template-columns:minmax(130px,220px) 1fr;gap:22px;align-items:center}
+.picture{height:190px;border-radius:18px;background:#eef5ff;display:grid;place-items:center;font-size:100px}
+.word{font-size:clamp(28px,5vw,42px);font-weight:800;color:var(--blue);margin:0 0 8px}
+.phrase{font-size:22px;line-height:1.4;margin:12px 0}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:15px}
+.primary{background:var(--blue);color:white;font-weight:700}.secondary{background:#edf2f8;color:#203047}
+.progress{height:10px;background:#e8edf4;border-radius:9px;overflow:hidden;margin:12px 0}.bar{height:100%;background:#39a66a;width:0}
+.small{color:#68788e;font-size:14px}.quiz-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:18px 0}
+.quiz-options button{background:#edf4ff;color:#174a8b;font-weight:700;min-height:58px}.quiz-options button:disabled{opacity:.8}
+.feedback{font-size:18px;font-weight:700;min-height:28px;margin:10px 0}.good{color:#18834a}.bad{color:#b33a3a}
+.sentencebox{background:#fff8df;border-radius:16px;padding:16px;margin-top:14px}
+footer{text-align:center;color:#748196;font-size:13px;padding:22px}
+@media(max-width:620px){.wordcard{grid-template-columns:1fr}.picture{height:160px}.quiz-options{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><h1>Mes premiers mots</h1><p>J’apprends les mots, je parle et je joue en français !</p></header>
+<main>
+<nav>
+<button class="active" data-tab="learn">📚 Apprendre</button>
+<button data-tab="quiz">🎯 Quiz</button>
+<button data-tab="oral">🗣️ Je parle</button>
+</nav>
+<section class="panel" id="learn">
+<h2>Découvre les mots</h2>
+<div class="filters"><select id="category"></select><select id="level"><option value="all">Tous les mots</option><option value="new">À découvrir</option><option value="known">Déjà appris</option></select></div>
+<div class="wordcard"><div class="picture" id="picture">🐶</div><div><p class="word" id="word">Le chien</p><div class="small" id="counter"></div><div class="sentencebox"><b>Petite phrase</b><p class="phrase" id="phrase">Le chien joue.</p></div><div class="actions"><button class="primary" id="listen">🔊 Écouter</button><button class="secondary" id="prev">← Précédent</button><button class="secondary" id="next">Suivant →</button><button class="secondary" id="known">✓ Je connais</button></div></div></div>
+<div class="progress"><div class="bar" id="progress"></div></div><p class="small" id="learned"></p>
+</section>
+<section class="panel" id="quiz" hidden><h2>Choisis la bonne image ou le bon mot</h2><p id="question" class="phrase">Quel est ce mot ?</p><div class="picture" id="quizpic">🍎</div><div class="quiz-options" id="options"></div><div class="feedback" id="feedback"></div><button class="primary" id="nextquiz">Question suivante</button><p class="small" id="score">Score : 0 / 0</p></section>
+<section class="panel" id="oral" hidden><h2>À toi de parler !</h2><p class="small">Écoute la phrase, puis répète-la à voix haute.</p><div class="picture" id="oralpic">🐱</div><p class="phrase" id="oralphrase">Le chat dort.</p><div class="actions"><button class="primary" id="oralListen">🔊 Écouter la phrase</button><button class="secondary" id="neworal">Nouvelle phrase</button><button class="secondary" id="record">🎙️ Essayer de parler</button></div><p class="small" id="oralstatus">Le navigateur peut demander l’autorisation du microphone.</p></section>
+</main>
+<footer>Application éducative pour les enfants de 5 à 6 ans. Fonctionne dans un navigateur récent.</footer>
+<script>
+const raw = {
+"Animaux":"chien,chat,lapin,cheval,vache,mouton,chèvre,cochon,poule,coq,poussin,canard,oie,dinde,oiseau,perroquet,pigeon,aigle,hibou,corbeau,poisson,dauphin,baleine,requin,tortue,grenouille,serpent,lézard,crocodile,éléphant,girafe,zèbre,lion,tigre,singe,ours,renard,loup,écureuil,hérisson,cerf,âne,chameau,kangourou,panda,koala,papillon,abeille,fourmi,escargot",
+"Fruits":"pomme,poire,banane,orange,citron,mandarine,clémentine,raisin,fraise,framboise,cerise,abricot,pêche,nectarine,prune,kiwi,ananas,mangue,papaye,melon,pastèque,figue,datte,coco,grenade,groseille,myrtille,mûre,pamplemousse,fruit de la passion,litchi,goyave, avocat, noix, noisette,amande,melon jaune,quetsche,cassis,mirabelle, kaki,coing,canneberge,carambole,fruit du dragon,physalis, kumquat, noix de cajou, noix de coco, citron vert",
+"Légumes":"carotte,pomme de terre,tomate,concombre,salade,laitue,épinard,brocoli,chou-fleur,chou,haricot,petit pois,maïs,courgette,aubergine,poivron,oignon,ail,poireau,radis,navet,betterave,artichaut,asperge,céleri,potiron,citrouille,champignon,fenouil,endive,patate douce,manioc,igname,gingembre,persil,menthe,basilic,thym,romarin,échalote,lentille,pois chiche,soja,roquette,mâche,navet boule, panais, chou rouge, chou vert, haricot vert",
+"Aliments":"pain,beurre,fromage,lait,yaourt,crème,œuf,riz,pâtes,soupe,pizza,sandwich,gâteau,biscuit,chocolat,confiture,miel,sucre,sel,farine,céréales,porridge,viande,poulet,poisson,jambon,saucisse,steak,purée,frites,omelette,crêpe,gaufre,glace,compote,salade de fruits,jus,eau,limonade,couscous,semoule,spaghetti,macaroni,haricot rouge,thon,saumon,pain au lait,brioche,tarte",
+"Couleurs et formes":"rouge,bleu,jaune,vert,orange,violet,rose,noir,blanc,gris,marron,beige,doré,argenté,cercle,carré,triangle,rectangle,ovale,étoile,cœur,losange,ligne,point,rayure,spirale,demi-cercle, cube,boule,cylindre,grand,petit,long,court,haut,bas,large,étroit, rond,plat,épais,fin,clair,foncé,transparent,brillant,mat,plein,vide,pareil,différent",
+"Corps humain":"tête,cheveux,front,œil,oreille,nez,bouche,dent,langue,joue,menton,cou,épaule,bras,coude,poignet,main,doigt,pouce,ongle,poitrine,dos,ventre,taille,jambe,genou,cheville,pied,orteil,peau,cœur,cerveau,visage,sourcil,cils,lèvre,gorge,dos,hanche,muscle,os,genou,paume,poing,nuque,talon,poitrine,nombril,épaule,poignet",
+"Vêtements":"pantalon,jean,robe,jupe,short,tee-shirt,chemise,pull,veste,manteau,imperméable,pyjama,chaussette,chaussure,basket,botte,sandale,chausson,chapeau,casquette,bonnet,écharpe,gant,ceinture,cravate,tablier,maillot,slip,culotte,caleçon,soutien-gorge,collant,legging,blouson,cardigan,capuche,parapluie,lunettes,sac à dos,cartable,porte-monnaie,bracelet,collier,bague,montre,maillot de bain,serviette,voile,uniforme,costume",
+"Maison":"maison,appartement,porte,fenêtre,toit,mur,sol,plafond,escalier,cuisine,salon,chambre,salle de bain,toilettes,jardin,garage,balcon,table,chaise,canapé,fauteuil,lit,oreiller,couverture,armoire,commode,étagère,tapis,rideau,lampe,ampoule,miroir,horloge,réveil,frigo,four,évier,robinet,assiette,verre,tasse,cuillère,fourchette,couteau,casserole,poêle,balai,aspirateur,serviette,clé",
+"École":"école,classe,maître,maîtresse,élève,camarade,tableau,cahier,livre,crayon,stylo,gomme,règle,taille-crayon,trousse,cartable,feuille,papier,ciseaux,colle,feutre,crayon de couleur,pinceau,peinture,ardoise,ordinateur,clavier,souris,écran, bureau,chaise,sonnette,récréation,cantine,préau, bibliothèque,lecture,écriture,calcul,mathématiques,français,dessin,question,réponse,exercice,leçon,devoir,évaluation,compas, équerre",
+"Jouets et jeux":"ballon,poupée,voiture,train,jouet,brique,construction,puzzle,domino,dé,cartes,jeu,ours en peluche,robot,figurine,marionnette,cerf-volant,toupie,yoyo,billes,corde,raquette,ballon de foot,vélo,trottinette,patin,skateboard,bateau,jouet musical,tambour,flûte,xylophone,maracas,boîte, cube,lego,train électrique,garage miniature,maison de poupée,dînette,cuisine jouet,épée en mousse,masque,déguisement,livre d’images, coloriage,feutres, craies,balançoire",
+"Transports":"voiture,bus,autobus,train,métro,tramway,avion,hélicoptère,bateau,voilier,camion, camionnette,taxi,ambulance,pompier,police,vélo,trottinette,moto,scooter,tracteur,car,autocar,train rapide, locomotive,wagon,remorque, camion-benne,grue,bulldozer, pelle mécanique,caravane, camping-car, fusée, sous-marin, ferry, barque, canoë, kayak,planche à voile, montgolfière, téléphérique, funiculaire, scooter électrique,patinette, skate, poussette, brouette, chariot, tram",
+"Nature":"arbre,fleur,herbe,feuille,branche,tronc,racine,graine,forêt,bois,champ,montagne,colline,vallée,plaine,rivière,fleuve,lac,mer,océan,plage,sable,rocher,pierre,terre,boue,nuage,soleil,lune,étoile,ciel,pluie,neige,vent,orage,éclair,tonnerre,arc-en-ciel,glace,feu,flamme,air,eau,source,cascade,île,désert,volcan,chemin, jardin",
+"Métiers":"médecin,infirmier,infirmière,enseignant,enseignante,pompier,policier,policière,boulanger,boulangère,cuisinier,cuisinière, facteur,factrice,chauffeur,conducteur,conductrice,vétérinaire,dentiste,coiffeur,coiffeuse,fermier,fermière,jardinier,jardinière,peintre,plombier,électricien,maçon,menuisier,couturier,couturière,serveur,serveuse,caissier,caissière, vendeur,vendeuse, pilote,astronaute, artiste,chanteur,chanteuse,danseur,danseuse,photographe, facteur,garagiste, vétérinaire, bibliothécaire, facteur",
+"Famille":"famille,maman,papa,mère,père,parents,enfant,bébé,frère,sœur,grand-mère,grand-père,grands-parents,oncle,tante,cousin,cousine,fils,fille,petit-fils,petite-fille,neveu,nièce,mari,femme,époux,épouse,ami,amie,voisin,voisine,parrain,marraine, jumeau,jumelle, adulte,adolescent,adolescente, bébé, famille,maison,anniversaire,invité,invitée,visiteur,visite, repas, fête,portrait,photo",
+"Objets du quotidien":"téléphone,portable,télévision,radio,ordinateur,lampe,clé,porte-monnaie,sac,boîte,bouteille,gourde,parapluie,peigne,brosse,savon,shampoing,serviette,mouchoir, papier,stylo,crayon,livre,magazine,lettre,enveloppe,paquet,cadeau,ballon,panier,chaise,table,horloge,réveil, lunettes,miroir,ciseaux,scotch,ficelle,corde,outil,marteau,tournevis,clé à molette,balai,seau,éponge,torchon,aspirateur",
+"Actions":"marcher,courir,sauter,dormir,manger,boire,lire,écrire,dessiner,chanter,danser,jouer,parler,écouter,regarder,voir,entendre,ouvrir,fermer,monter,descendre,entrer,sortir,donner,prendre,porter,lancer,attraper,pousser,tirer,rouler,nager,voler,grimper,tomber,pleurer,rire,sourire,crier,chanter, cuisiner,laver,nettoyer,balayer,arroser,planter,couper,coller,compter,chercher,trouver",
+"Émotions et sensations":"joie,tristesse,colère,peur,surprise,calme,amour,amitié,fierté,honte,ennui,envie,content,contente,triste,fâché,fâchée,joyeux,joyeuse,heureux,heureuse,peureux,peureuse,calme, inquiet,inquiète, surpris,surprise, fatigué,fatiguée, malade,chaud,froid, faim,soif, sommeil,douleur, rire, sourire,larme, courage, patience, gentillesse, douceur,curieux,curieuse, timide, fier,fière",
+"Lieux":"maison,école,parc,magasin,boulangerie,boucherie,pharmacie,hôpital,docteur,poste,banque,restaurant,café,bibliothèque,musée,cinéma,théâtre,stade,piscine,plage,ferme,forêt,montagne,gare,aéroport,port,église,mosquée,temple,ville,village,rue,route,place,pont,marché,supermarché,garage,atelier,jardin,zoo,aquarium,caserne,commissariat,mairie,terrain,aire de jeux,crèche,maison de retraite, hôtel",
+"Nombres et quantités":"zéro,un,deux,trois,quatre,cinq,six,sept,huit,neuf,dix,onze,douze,treize,quatorze,quinze,seize,dix-sept,dix-huit,dix-neuf,vingt,trente,quarante,cinquante,soixante,cent,mille,premier,deuxième,troisième,dernier,beaucoup,peu,plus,moins,autant,tout,rien,chaque,quelques,plusieurs,moitié,double,paire,ensemble,seul,seule,un peu,assez,trop,plein",
+"Petits mots et expressions":"bonjour,bonsoir,au revoir,merci,s’il te plaît,pardon,oui,non,peut-être,voici,voilà,ici,là,maintenant,aujourd’hui,demain,hier,avant,après,avec,sans,dans,sur,sous,devant,derrière,près,loin,haut,bas,encore,déjà,toujours,jamais,parfois,pourquoi,parce que,comment,quand,où,qui,quoi,et,ou,mais,donc,je,tu,il,elle"
+};
+const emojis = ["🐶","🍎","🥕","🍞","🔵","👦","👕","🏠","✏️","🧸","🚗","🌳","👩‍⚕️","👨‍👩‍👧","📱","🏃","😊","🏫","🔢","💬"];
+const articles = ["le","la","l’","les"];
+function clean(s){return s.trim().replace(/\s+/g,' ')}
+const categories = Object.entries(raw).map(([name,str],ci)=>{
+ let words=str.split(",").map(clean).filter(Boolean);
+ return {name,emoji:emojis[ci],items:words.map((w,i)=>({w,art:/^(eau|huile|herbe|école|étoile|oreille|orange|île|image|idée|heure|histoire|araignée|abeille|ampoule|assiette|armoire|ardoise|épaule|éponge|écharpe|église|entrée|enveloppe|échelle|épée|équipe|écriture|oreiller|orange|olive|adresse|avion|ambulance|aigle|autruche|abeille|araignée|oie|eau|aube|oreille|amie|amour|action|aventure|aide|absence|addition|attention|addition|addition)$/i.test(w)?"l’":/^(pâtes|ciseaux|lunettes|parents|grands-parents|mathématiques|toilettes|épinards|céréales)$/i.test(w)?"les":/^(maison|pomme|poire|banane|voiture|fleur|table|chaise|école|famille|maman|sœur|mère|fille|porte|fenêtre|lampe|poupée|robe|jupe|chaussure|bouteille|brosse|serviette|rivière|montagne|forêt|plage|mer|lune|terre|graine|feuille|branche|racine|guitare|piscine|boulangerie|pharmacie|bibliothèque|voix|joie|peur|colère|tristesse|surprise|main|tête|oreille|bouche|dent|jambe|chaussure|orange|tomate|carotte|salade|courgette|patate douce|crêpe|pizza|soupe|glace|crème|confiture|farine|viande|pomme de terre|banque|poste|gare|ville|route|rue|place|clé|boîte|horloge|radio|télévision|lettre|question|réponse|leçon|classe|trousse|gomme|règle|feuille|colle|peinture|équerre|étoile|forme|couleur|ligne|écharpe|casquette|chemise|veste|chaise|armoire|commode|étagère|casserole|poêle|cuillère|fourchette|assiette|tasse|maîtresse|élève|voisine|amie|coiffeuse|infirmière|cuisinière|vendeuse|serveuse|factrice|fermière|danseuse|chanteuse|artiste|poussette|brouette|caravane|barque|montgolfière|fusée|toupie|marionnette|balançoire|construction|récréation|cantine|lecture|écriture|peau|langue|joue|épaule|main|dent|lèvre|gorge|hanche|nuque|paume|poitrine|taille|cheville|racine|graine|cascade|île|source|glace|flamme|plaine|vallée|colline|montagne|terre|boue|pluie|neige|mer|forêt|étoile|lune|école|classe|maison|cuisine|chambre|salle de bain|famille|mère|sœur|tante|cousine|fille|petite-fille|nièce|épouse|amie|voisine|banque|pharmacie|boucherie|boulangerie|bibliothèque|mairie|crèche|piscine|plage|ferme|ville|rue|route|place|église|mosquée|maison de retraite|aire de jeux|joie|tristesse|colère|peur|surprise|fierté|honte|envie|patience|douceur|gentillesse|amitié|moitié|paire|quantité|heure|fois|journée|nuit|journée|semaine|minute|seconde|personne|chose|question|réponse|histoire|phrase|parole|voix|idée|image|couleur|forme|taille|odeur|saveur|musique|chanson|danse|promenade|course|visite|fête|photo|boisson|eau|limonade|purée|omelette|compote|salade de fruits|semoule|farine|viande|saucisse|crème|glace|tarte|brioche|gaufre|crêpe|pizza|soupe|confiture|bouteille|gourde|serviette|éponge|ficelle|corde|clé à molette|éponge|ampoule|radio|télévision|voiture|moto|ambulance|locomotive|remorque|grue|pelle mécanique|caravane|fusée|barque|planche à voile|montgolfière|patinette|poussette|brouette|famille|maman|mère|sœur|grand-mère|tante|cousine|fille|petite-fille|nièce|épouse|amie|voisine|marraine|jumelle|adolescente|joie|tristesse|colère|peur|surprise|honte|envie|douleur|patience|gentillesse|douceur|amitié|lecture|écriture|addition|attention|aventure|aide|absence|forme|ligne|spirale|étoile|bouche|main|peau|tête|oreille|langue|dent|jambe|épaule|poitrine|hanche|nuque|paume|école|classe|maîtresse|trousse|gomme|règle|ardoise|feuille|colle|peinture|bibliothèque|récréation|cantine|lecture|écriture|question|réponse|leçon|équerre|chaise|table|fenêtre|porte|lampe|armoire|étagère|cuisine|chambre|maison|salle de bain|entrée|horloge|clé|boîte|bouteille|gourde|brosse|serviette|éponge|ficelle|corde|radio|télévision|lettre|enveloppe|adresse|idée|image|histoire|phrase|parole|voix|chanson|danse|promenade|visite|fête|photo|journée|nuit|semaine|minute|seconde|heure|fois|personne|chose|question|réponse|odeur|saveur|musique|boisson|eau|île|mer|rivière|plaine|vallée|colline|forêt|graine|feuille|branche|racine|fleur|herbe|montagne|cascade|source|étoile|lune|terre|boue|pluie|neige|glace|flamme|église|mosquée|mairie|crèche|piscine|plage|ferme|ville|rue|route|place|aire de jeux|maison de retraite|pharmacie|boulangerie|boucherie|bibliothèque|banque|poste|gare|classe|école|maison|famille|voiture|table|chaise|fleur|porte|fenêtre|lampe|robe|jupe|chaussure|bouteille|brosse|serviette|orange|tomate|carotte|salade|courgette|glace|crème|confiture|farine|soupe|pizza|crêpe|tarte|brioche|gaufre|purée|omelette|compote|salade de fruits|semoule|pâtes|céréales|lunettes|ciseaux|toilettes|parents|grands-parents|mathématiques|épinard|épinards|pâtes|ciseaux|lunettes|toilettes|parents|grands-parents)$/i.test(w)?"la":"le", sentence:`Voici ${/^[aeiouyhàâäéèêëîïôöùûüœ]/i.test(w)?"l’":/^(pâtes|ciseaux|lunettes|toilettes|parents|grands-parents|mathématiques)$/i.test(w)?"les ":"le "}${w}.`}))};
+});
+let all=categories.flatMap((c,ci)=>c.items.map((x,i)=>({...x,cat:ci,emoji: c.emoji,phrase: phraseFor(x.w,ci)})));
+function phraseFor(w,ci){
+ const starts=["Je vois","J’aime","Voici","Regarde"];
+ const verbs=["est ici.","est joli.","est grand.","est petit."];
+ if(ci===15) return `Je peux ${w} !`;
+ if(ci===19) return `${w.charAt(0).toUpperCase()+w.slice(1)} est un petit mot.`;
+ return `${starts[all.length%starts.length]} ${/^[aeiouyhàâäéèêëîïôöùûüœ]/i.test(w)?"l’":/^(pâtes|ciseaux|lunettes|toilettes|parents|grands-parents|mathématiques)$/i.test(w)?"les ":"le "}${w}.`;
+}
+const unique = [...new Map(all.map(x=>[x.cat+"|"+x.w.toLowerCase(),x])).values()];
+let current=0, quizCorrect=0, quizTotal=0, quizAnswer=null, recognition=null;
+let learned=new Set(JSON.parse(localStorage.getItem("mesMotsLearned")||"[]"));
+const $=id=>document.getElementById(id);
+const category=$("category");
+categories.forEach((c,i)=>{let o=document.createElement("option");o.value=i;o.textContent=c.emoji+" "+c.name;category.append(o)});
+function currentList(){let ci=Number(category.value)||0;let list=unique.filter(x=>x.cat===ci);let mode=$("level").value;if(mode==="known")list=list.filter(x=>learned.has(x.cat+"|"+x.w));if(mode==="new")list=list.filter(x=>!learned.has(x.cat+"|"+x.w));return list.length?list:unique.filter(x=>x.cat===ci)}
+function renderWord(){let list=currentList();current=Math.max(0,Math.min(current,list.length-1));let x=list[current];$("picture").textContent=x.emoji;$("word").textContent=x.art==="l’"?"L’"+x.w.charAt(0).toUpperCase()+x.w.slice(1):x.art.charAt(0).toUpperCase()+x.art.slice(1)+" "+x.w;$("phrase").textContent=x.phrase;$("counter").textContent=`Mot ${current+1} sur ${list.length} · ${categories[x.cat].name}`;$("progress").style.width=(learned.size/unique.length*100)+"%";$("learned").textContent=`${learned.size} mots marqués comme connus sur ${unique.length}.`;$("known").textContent=learned.has(x.cat+"|"+x.w)?"✓ Déjà appris":"✓ Je connais";}
+function speak(t){if(!("speechSynthesis"in window)){alert("La lecture audio n’est pas disponible sur ce navigateur.");return}speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(t);u.lang="fr-FR";u.rate=.82;speechSynthesis.speak(u)}
+$("listen").onclick=()=>{let x=currentList()[current];speak(x.w+". "+x.phrase)};
+$("prev").onclick=()=>{current=(current-1+currentList().length)%currentList().length;renderWord()};
+$("next").onclick=()=>{current=(current+1)%currentList().length;renderWord()};
+$("known").onclick=()=>{let x=currentList()[current],k=x.cat+"|"+x.w;if(learned.has(k))learned.delete(k);else learned.add(k);localStorage.setItem("mesMotsLearned",JSON.stringify([...learned]));renderWord()};
+category.onchange=()=>{current=0;renderWord()};$("level").onchange=()=>{current=0;renderWord()};
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{document.querySelectorAll("nav button").forEach(z=>z.classList.remove("active"));b.classList.add("active");["learn","quiz","oral"].forEach(t=>$(t).hidden=t!==b.dataset.tab);if(b.dataset.tab==="quiz")newQuiz();if(b.dataset.tab==="oral")newOral()});
+function shuffle(a){return [...a].sort(()=>Math.random()-.5)}
+function newQuiz(){let x=unique[Math.floor(Math.random()*unique.length)];quizAnswer=x;let opts=shuffle([x,...shuffle(unique.filter(z=>z!==x)).slice(0,3)]);$("question").textContent="Quel mot correspond à cette image ?";$("quizpic").textContent=x.emoji;$("options").innerHTML="";$("feedback").textContent="";opts.forEach(o=>{let b=document.createElement("button");b.textContent=(o.art==="l’"?"L’":o.art.charAt(0).toUpperCase()+o.art.slice(1)+" ")+o.w;b.onclick=()=>{if(b.disabled)return;document.querySelectorAll("#options button").forEach(z=>z.disabled=true);quizTotal++;if(o===quizAnswer){quizCorrect++;$("feedback").textContent="Bravo ! C’est la bonne réponse."; $("feedback").className="feedback good";}else{$("feedback").textContent="Essaie encore. La bonne réponse était "+quizAnswer.w+".";$("feedback").className="feedback bad"}$("score").textContent=`Score : ${quizCorrect} / ${quizTotal}`};$("options").append(b)})}
+$("nextquiz").onclick=newQuiz;
+function newOral(){let x=unique[Math.floor(Math.random()*unique.length)];$("oralpic").textContent=x.emoji;$("oralphrase").textContent=x.phrase;$("oralstatus").textContent="Écoute, puis répète la phrase à voix haute."}
+$("oralListen").onclick=()=>$("oralphrase").textContent&&speak($("oralphrase").textContent);
+$("neworal").onclick=newOral;
+$("record").onclick=()=>{let SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){$("oralstatus").textContent="La reconnaissance vocale n’est pas prise en charge ici. Tu peux répéter la phrase avec un adulte.";return}let r=new SR();r.lang="fr-FR";r.onresult=e=>{$("oralstatus").textContent="Tu as dit : "+e.results[0][0].transcript};r.onerror=()=>{$("oralstatus").textContent="Microphone non disponible. Réessaie ou répète la phrase à voix haute."};r.start();$("oralstatus").textContent="Je t’écoute…"};
+renderWord();newQuiz();newOral();
+</script>
+</body></html>
