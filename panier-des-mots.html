@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>html,body{margin:0;height:100%}[hidden]{display:none!important}</style>
+</head>
+<body>
+<title>Le Panier des Mots</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Baloo+2:wght@700;800&display=swap">
+<style>
+/* Un seul écran à la fois, grosses cibles, panier en bas. Thème clair unique pour un enfant. */
+:root{--ciel:#dcefff;--carte:#ffffff;--encre:#182a4a;--bleu:#2456c9;--soleil:#ffc933;--feuille:#1f8a4c;--tomate:#d8452e;--osier:#b9752f;
+--titre:"Baloo 2","Trebuchet MS",sans-serif;--texte:"Andika","Comic Sans MS",Verdana,sans-serif;color-scheme:light}
+*{box-sizing:border-box}
+body{background:var(--ciel);color:var(--encre);font:18px/1.4 var(--texte);min-height:100%}
+main{max-width:1000px;margin:auto;padding-block:16px 32px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2{font-family:var(--titre);margin:.2em 0;text-wrap:balance;text-align:center}
+h1{font-size:clamp(34px,6vw,58px);color:var(--bleu)}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer;border:3px solid var(--encre);background:var(--carte);border-radius:18px;padding:10px 18px;box-shadow:0 5px 0 var(--encre)}
+button:active{transform:translateY(4px);box-shadow:0 1px 0 var(--encre)}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:4px solid var(--bleu);outline-offset:4px}
+.rang{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;align-items:center;margin-block:14px}
+.grille{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-block:18px}
+.carte{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:165px;gap:4px}
+.img{font-size:clamp(64px,10vw,104px);line-height:1.15}
+.img img{width:1.3em;height:1.15em;object-fit:contain;display:block}
+.nom{font-size:22px;font-weight:700;overflow-wrap:anywhere}
+.on{background:var(--soleil)}
+.jaune{background:var(--soleil)}
+.juste{background:#c9f2d6;border-color:var(--feuille)}
+.faux{animation:non .4s;opacity:.45}
+@keyframes non{25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
+.gros{font:800 26px var(--titre);padding:12px 28px}
+.msg{min-height:1.5em;text-align:center;font:800 30px var(--titre)}
+#panier{margin:10px auto;max-width:560px;min-height:90px;border:4px solid var(--encre);border-top-width:12px;border-radius:8px 8px 60px 60px;
+background:repeating-linear-gradient(45deg,var(--osier) 0 12px,#d59a52 12px 24px);display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center;padding:8px}
+#panier span{background:var(--carte);border-radius:50%;width:56px;height:56px;display:grid;place-items:center;font-size:34px;overflow:hidden}
+#panier span img{width:40px;height:40px;object-fit:cover}
+details{background:var(--carte);border-radius:14px;padding:12px 16px;margin-top:28px}
+summary{cursor:pointer;font-weight:700}
+input,select{border:2px solid var(--encre);border-radius:10px;padding:6px 10px;background:var(--carte);max-width:100%}
+label{display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap}
+.alerte{background:#ffe2dc;border-radius:12px;padding:10px 14px;text-align:center}
+@media(prefers-reduced-motion:reduce){.faux{animation:none}}
+</style>
+<main>
+<div id="ecran"></div>
+<p id="voixAlerte" class="alerte" hidden>Aucune voix française trouvée. Un adulte doit lire les mots à voix haute, ou installer une voix française sur l'ordinateur.</p>
+</main>
+<script>
+const brut={
+"Animaux":"🐱,un,chat,chat|🐶,un,chien,chien|🐰,un,lapin,la-pin|🐮,une,vache,vache|🐷,un,cochon,co-chon|🐴,un,cheval,che-val|🐘,un,éléphant,é-lé-phant|🦁,un,lion,lion|🐢,une,tortue,tor-tue|🐸,une,grenouille,gre-nouille|🦋,un,papillon,pa-pi-llon|🐟,un,poisson,poi-sson",
+"À manger":"🍎,une,pomme,pomme|🍌,une,banane,ba-nane|🍓,une,fraise,fraise|🍅,une,tomate,to-mate|🥕,une,carotte,ca-rotte|🍞,un,pain,pain|🧀,un,fromage,fro-mage|🍇,du,raisin,rai-sin|🍄,un,champignon,cham-pi-gnon|🍍,un,ananas,a-na-nas|🎂,un,gâteau,gâ-teau|🥛,du,lait,lait",
+"La maison":"🏠,une,maison,mai-son|🛏️,un,lit,lit|🪑,une,chaise,chaise|🚪,une,porte,porte|🔑,une,clé,clé|💡,une,ampoule,am-poule|☎️,un,téléphone,té-lé-phone|🥄,une,cuillère,cui-llère|🛁,une,baignoire,bai-gnoire|📺,une,télévision,té-lé-vi-sion|⏰,un,réveil,ré-veil|☂️,un,parapluie,pa-ra-pluie",
+"Transports":"🚗,une,voiture,voi-ture|🚲,un,vélo,vé-lo|🚂,un,train,train|✈️,un,avion,a-vion|🚢,un,bateau,ba-teau|🚁,un,hélicoptère,hé-li-cop-tère|🚜,un,tracteur,trac-teur|🚌,un,bus,bus|🚀,une,fusée,fu-sée|🏍️,une,moto,mo-to",
+"À l'école":"📕,un,livre,livre|✏️,un,crayon,cra-yon|✂️,des,ciseaux,ci-seaux|🎒,un,cartable,car-table|📏,une,règle,règle|🖌️,un,pinceau,pin-ceau|⚽,un,ballon,ba-llon|🎨,une,palette,pa-lette"};
+const themes={};
+for(const [t,s] of Object.entries(brut)) themes[t]=s.split("|").map(x=>{const [i,a,m,sy]=x.split(",");return{i,a,m,sy}});
+const lire=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
+const ecrire=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}};
+let perso=lire("pm-perso",[]), rates=lire("pm-rates",{}), opt=lire("pm-opt",{choix:3,vitesse:.8});
+let theme="Animaux", mode="trouve", S=null;
+const $=id=>document.getElementById(id);
+const el=(tag,cl,txt)=>{const e=document.createElement(tag);if(cl)e.className=cl;if(txt!=null)e.textContent=txt;return e};
+const btn=(txt,fn,cl)=>{const b=el("button",cl,txt);b.type="button";b.onclick=fn;return b};
+const rang=(...c)=>{const d=el("div","rang");d.append(...c);return d};
+const image=w=>{const d=el("div","img");if(w.i.startsWith("data:")){const m=new Image();m.src=w.i;m.alt="";d.append(m)}else d.textContent=w.i;return d};
+const phrase=w=>(w.a?w.a+" ":"")+w.m;
+const melanger=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const liste=()=>theme==="Mes mots"?perso:themes[theme];
+
+let voix=null;
+function chercherVoix(){if(!window.speechSynthesis)return;const v=speechSynthesis.getVoices();voix=v.find(x=>x.lang.startsWith("fr")&&x.localService)||v.find(x=>x.lang.startsWith("fr"))||null;$("voixAlerte").hidden=!!voix||!v.length}
+if(window.speechSynthesis){chercherVoix();speechSynthesis.onvoiceschanged=chercherVoix}else $("voixAlerte").hidden=false;
+function dire(t){if(!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="fr-FR";if(voix)u.voice=voix;u.rate=+opt.vitesse;speechSynthesis.speak(u)}
+
+const modes={decouvre:"👀 Je découvre",trouve:"👂 J'écoute et je trouve",syllabes:"👏 Je tape les syllabes",lis:"📖 Je lis",parle:"🗣️ Je dis le mot"};
+
+function accueil(){
+ S=null;const e=$("ecran");e.replaceChildren(el("h1",null,"Le Panier des Mots"),el("h2",null,"1. Choisis un thème"));
+ const noms=[...Object.keys(themes),...(perso.length?["Mes mots"]:[])];
+ e.append(rang(...noms.map(n=>{const w=n==="Mes mots"?perso[0]:themes[n][0];const b=btn("",()=>{theme=n;accueil()},"carte"+(n===theme?" on":""));b.style.width="170px";b.setAttribute("aria-pressed",n===theme);b.append(image(w),el("span","nom",n));return b})));
+ e.append(el("h2",null,"2. Choisis un jeu"),rang(...Object.entries(modes).map(([k,n])=>btn(n,()=>jouer(k),"gros"))));
+ e.append(coinAdulte());
+}
+function jouer(k){
+ mode=k;let mots=liste();
+ if(k==="syllabes")mots=mots.filter(w=>w.sy);
+ if(!mots.length)return;
+ if(k==="decouvre")return decouvrir(mots);
+ const tri=melanger(mots).sort((a,b)=>(rates[b.m]||0)-(rates[a.m]||0)).slice(0,8);
+ S={file:melanger(tri),n:0,gagnes:[],etoiles:0};tour();
+}
+function entete(){return rang(btn("🏠 Accueil",accueil),el("strong",null,S?`Mot ${S.n+1} sur ${S.file.length} · ⭐ ${S.etoiles}`:theme))}
+function decouvrir(mots){
+ S=null;const g=el("div","grille");
+ mots.forEach(w=>{const b=btn("",()=>{dire(phrase(w));g.querySelectorAll(".on").forEach(x=>x.classList.remove("on"));b.classList.add("on")},"carte");b.append(image(w),el("span","nom",phrase(w)));g.append(b)});
+ $("ecran").replaceChildren(entete(),el("h2",null,"Clique sur une image et répète le mot"),g);
+}
+function tour(){
+ if(S.n>=S.file.length)return fin();
+ const w=S.file[S.n];S.essais=0;S.fini=false;
+ const e=$("ecran"),msg=el("div","msg");msg.setAttribute("aria-live","polite");
+ const panier=el("div");panier.id="panier";panier.setAttribute("aria-label","Panier");
+ S.gagnes.forEach(g=>{const s=el("span");s.append(...image(g).childNodes);panier.append(s)});
+ e.replaceChildren(entete());
+ const gagner=(premier)=>{
+  S.fini=true;if(premier){S.etoiles++;if(rates[w.m])rates[w.m]--}else rates[w.m]=(rates[w.m]||0)+1;
+  ecrire("pm-rates",rates);S.gagnes.push(w);const s=el("span");s.append(...image(w).childNodes);panier.append(s);
+  msg.textContent="Bravo ! "+phrase(w);dire("Bravo ! "+phrase(w));
+  const suite=btn("Mot suivant ➜",()=>{S.n++;tour()},"gros jaune");msg.after(rang(suite));suite.focus();
+ };
+ if(mode==="trouve"||mode==="lis"){
+  const pool=[...liste(),...Object.values(themes).flat()].filter(x=>x.m!==w.m);
+  const memes=melanger(liste().filter(x=>x.m!==w.m&&x.i!==w.i));
+  const autres=[...memes,...melanger(pool.filter(x=>!memes.includes(x)&&x.i!==w.i))];
+  const vus=new Set([w.m]),choix=[w];
+  for(const x of autres){if(choix.length>=+opt.choix)break;if(!vus.has(x.m)){vus.add(x.m);choix.push(x)}}
+  const g=el("div","grille");
+  melanger(choix).forEach(c=>{const b=btn("",()=>{
+    if(S.fini)return;
+    if(c.m===w.m){b.classList.add("juste");gagner(S.essais===0)}
+    else{S.essais++;b.classList.add("faux");b.disabled=true;msg.textContent="Essaie encore !";dire(mode==="trouve"?`Ça, c'est ${phrase(c)}. Cherche ${phrase(w)}.`:"Essaie encore !")}
+  },"carte");
+  if(mode==="trouve"){b.append(image(c));b.setAttribute("aria-label","Image "+(g.children.length+1))}else b.append(el("span","nom",phrase(c)));g.append(b)});
+  if(mode==="trouve"){const q=()=>dire("Où est : "+phrase(w)+" ?");e.append(el("h2",null,"Écoute, puis clique sur la bonne image"),rang(btn("🔊 Écouter",q,"gros jaune")),g,msg,panier);q()}
+  else{const im=rang(image(w));e.append(el("h2",null,"Quel mot va avec l'image ?"),im,g,msg,panier)}
+ }else if(mode==="syllabes"){
+  const syl=w.sy.split("-");let coups=0;const compte=el("div","msg","·");
+  const ecoute=()=>dire(phrase(w));
+  e.append(el("h2",null,"Tape sur le tambour une fois par syllabe"),rang(image(w)),rang(btn("🔊 Écouter",ecoute),btn("🥁 Tambour",()=>{if(S.fini)return;coups=Math.min(coups+1,8);compte.textContent="● ".repeat(coups)},"gros")),compte,
+  rang(btn("↺ Recommencer",()=>{if(S.fini)return;coups=0;compte.textContent="·"}),btn("✔ Vérifier",()=>{if(S.fini||!coups)return;
+   if(coups===syl.length){compte.textContent=syl.join(" · ");gagner(S.essais===0)}else{S.essais++;coups=0;compte.textContent="·";msg.textContent="Écoute encore !";dire(phrase(w))}},"gros")),msg,panier);ecoute()
+ }else{
+  const aide=el("div","msg","?");
+  e.append(el("h2",null,"Qu'est-ce que c'est ? Dis-le à voix haute"),rang(image(w)),aide,rang(btn("🔊 Entendre la réponse",()=>{aide.textContent=phrase(w);dire(phrase(w))},"gros")),
+  el("p","alerte","Pour l'adulte : le logiciel n'écoute pas l'enfant. C'est vous qui validez."),
+  rang(btn("👍 Bien dit",()=>{if(!S.fini)gagner(true)},"gros"),btn("🔁 À revoir",()=>{if(!S.fini){aide.textContent=phrase(w);gagner(false)}})),msg,panier)
+ }
+}
+function fin(){
+ const p=el("div");p.id="panier";S.gagnes.forEach(g=>{const s=el("span");s.append(...image(g).childNodes);p.append(s)});
+ $("ecran").replaceChildren(el("h1",null,"Ton panier est plein !"),el("div","msg",`⭐ ${S.etoiles} sur ${S.file.length} du premier coup`),p,rang(btn("↺ Rejouer",()=>jouer(mode),"gros jaune"),btn("🏠 Accueil",accueil,"gros")));
+ dire("Bravo ! Ton panier est plein.");
+}
+function coinAdulte(){
+ const d=el("details");d.append(el("summary",null,"Coin des adultes : réglages, mots difficiles, ajouter un mot"));
+ const sel=(nom,k,vals)=>{const l=el("label",null,nom),s=el("select");s.id="opt-"+k;vals.forEach(([v,t])=>s.add(new Option(t,v)));s.value=opt[k];s.onchange=()=>{opt[k]=+s.value;ecrire("pm-opt",opt)};l.append(s);return l};
+ d.append(rang(sel("Nombre de choix","choix",[[2,"2 (facile)"],[3,"3"],[4,"4"],[6,"6 (difficile)"]]),sel("Voix","vitesse",[[.6,"lente"],[.8,"normale"],[1,"rapide"]])));
+ const durs=Object.entries(rates).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,10).map(x=>x[0]);
+ d.append(el("p",null,"Mots à retravailler : "+(durs.join(", ")||"aucun pour le moment")),btn("Effacer le suivi",()=>{rates={};ecrire("pm-rates",rates);accueil();document.querySelector("details").open=true}));
+ const f=el("form","rang"),art=el("select"),mot=el("input"),sy=el("input"),ph=el("input"),info=el("p");
+ art.id="art";["un","une","des",""].forEach(a=>art.add(new Option(a||"(prénom)",a)));
+ mot.id="mot";mot.placeholder="Mot (ex. : doudou)";mot.required=true;sy.id="sy";sy.placeholder="Syllabes (dou-dou)";ph.id="ph";ph.type="file";ph.accept="image/*";ph.required=true;
+ const ok=el("button",null,"Ajouter le mot");f.append(art,mot,sy,ph,ok);
+ f.onsubmit=ev=>{ev.preventDefault();const r=new FileReader();r.onload=()=>{const m=new Image();m.onload=()=>{
+   const k=Math.min(1,300/Math.max(m.width,m.height)),c=document.createElement("canvas");c.width=m.width*k;c.height=m.height*k;c.getContext("2d").drawImage(m,0,0,c.width,c.height);
+   perso.push({i:c.toDataURL("image/png"),a:art.value,m:mot.value.trim(),sy:sy.value.trim()});const garde=ecrire("pm-perso",perso);theme="Mes mots";accueil();
+   if(!garde)$("ecran").prepend(el("p","alerte","Le mot est ajouté, mais ce navigateur ne permet pas de le garder après fermeture."))};
+   m.onerror=()=>info.textContent="Image illisible. Choisissez un fichier JPG ou PNG.";m.src=r.result};r.readAsDataURL(ph.files[0])};
+ d.append(el("p",null,"Ajouter un mot avec une photo :"),f,info);
+ if(perso.length)d.append(rang(...perso.map((w,i)=>btn("Supprimer « "+w.m+" »",()=>{perso.splice(i,1);ecrire("pm-perso",perso);if(!perso.length)theme="Animaux";accueil()}))));
+ return d;
+}
+document.addEventListener("keydown",ev=>{if(!S||/INPUT|SELECT/.test(ev.target.tagName))return;const c=document.querySelectorAll(".grille .carte")[+ev.key-1];if(c)c.click()});
+accueil();
+</script>
+</body>
+</html>
